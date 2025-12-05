@@ -12,11 +12,7 @@ export type FormState = {
 };
 
 const ALLOWED_ADMIN_EMAILS = [
-  'admin1@estores.com',
-  'admin2@estores.com',
-  'admin3@estores.com',
-  'admin4@estores.com',
-  'admin@estores.com', // For the demo account
+  'admin@estores.com',
 ];
 
 export async function login(prevState: FormState, formData: FormData): Promise<FormState> {
