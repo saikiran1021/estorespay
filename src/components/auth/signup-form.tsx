@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { signup } from '@/lib/actions';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -24,13 +24,13 @@ function SubmitButton() {
     <Button type="submit" className="w-full" disabled={pending} aria-disabled={pending}>
       {pending ? 'Signing Up...' : 'Sign Up'}
       {!pending && <UserPlus className="ml-2 h-4 w-4" />}
-    </Button>took
+    </Button>
   );
 }
 
 export function SignupForm() {
   const initialState = { message: '', success: false };
-  const [state, dispatch] = useFormState(signup, initialState);
+  const [state, dispatch] = useActionState(signup, initialState);
 
   return (
     <form action={dispatch} className="space-y-4">
