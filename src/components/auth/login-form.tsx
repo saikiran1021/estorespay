@@ -17,7 +17,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { LogIn } from 'lucide-react';
 import type { Role } from '@/lib/definitions';
 
-const roles: Role[] = ['Employee', 'Admin', 'College', 'Industry'];
+const roles: Role[] = ['Super Admin', 'Admin', 'Employee', 'College'];
 
 function SubmitButton() {
   const { pending } = useFormStatus();

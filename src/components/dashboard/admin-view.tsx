@@ -34,7 +34,7 @@ export function AdminView({ users, adminId }: { users: User[], adminId: string }
     return acc;
   }, {} as Record<Role, User[]>);
 
-  const userGroups: UserGroup[] = (['Admin', 'Employee', 'College', 'Industry'] as Role[]).map(role => ({
+  const userGroups: UserGroup[] = (['Super Admin', 'Admin', 'Employee', 'College'] as Role[]).map(role => ({
     role,
     users: groupedUsers[role] || []
   }));

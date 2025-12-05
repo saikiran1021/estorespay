@@ -70,6 +70,10 @@ export default function LoginPage({ searchParams }: { searchParams: { signup?: s
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <div>
+            <p className="font-semibold text-foreground">Super Admin:</p>
+            <p>superadmin@estores.com / superadmin123</p>
+          </div>
+          <div>
             <p className="font-semibold text-foreground">Admin:</p>
             <p>admin@estores.com / admin123</p>
           </div>
@@ -80,10 +84,6 @@ export default function LoginPage({ searchParams }: { searchParams: { signup?: s
           <div>
             <p className="font-semibold text-foreground">College:</p>
             <p>college@estores.com / password123</p>
-          </div>
-           <div>
-            <p className="font-semibold text-foreground">Industry:</p>
-            <p>industry@estores.com / password123</p>
           </div>
         </CardContent>
       </Card>
