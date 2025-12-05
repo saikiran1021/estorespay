@@ -2,6 +2,7 @@ import { getSession } from "@/lib/session";
 import { getAllUsers } from "@/lib/data";
 import { AdminView } from "@/components/dashboard/admin-view";
 import { UserView, UserRoleDashboard } from "@/components/dashboard/user-view";
+import { CollegeDashboard } from "@/components/dashboard/college-dashboard";
 import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
 import { redirect } from "next/navigation";
 import type { Role } from "@/lib/definitions";
@@ -31,7 +32,7 @@ export default async function DashboardPage() {
     case 'Industry':
       return <UserView user={session} />;
     case 'College':
-      return <UserView user={session} />;
+      return <CollegeDashboard user={session} />;
     default:
       return <UserView user={session} />;
   }

@@ -12,6 +12,8 @@ export type User = {
   role: Role;
   lastLogin: string | null;
   attendance: AttendanceStatus;
+  collegeName?: string;
+  authorizedPerson?: string;
 };
 
 export type Email = {
