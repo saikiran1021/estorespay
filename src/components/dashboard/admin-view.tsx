@@ -24,7 +24,10 @@ const isUserActive = (lastLogin: string | null): boolean => {
   return new Date(lastLogin) > thirtyMinutesAgo;
 };
 
-export function AdminView({ users, adminId }: { users: User[], adminId: string }) {
+export function AdminView({ users, currentUser }: { users: User[], currentUser: User }) {
+  const isAdmin = currentUser.role === 'Admin';
+  const isSuperAdmin = currentUser.role === 'Super Admin';
+  
   const groupedUsers = users.reduce((acc, user) => {
     const role = user.role;
     if (!acc[role]) {
@@ -34,19 +37,28 @@ export function AdminView({ users, adminId }: { users: User[], adminId: string }
     return acc;
   }, {} as Record<Role, User[]>);
 
-  const userGroups: UserGroup[] = (['Super Admin', 'Admin', 'Employee', 'College'] as Role[]).map(role => ({
-    role,
-    users: groupedUsers[role] || []
-  }));
+  const roleOrder: Role[] = ['Super Admin', 'Admin', 'Employee', 'College'];
+
+  const userGroups: UserGroup[] = roleOrder
+    .filter(role => groupedUsers[role]) // Only include roles that have users
+    .map(role => ({
+      role,
+      users: groupedUsers[role] || []
+    }));
+
+  const title = isSuperAdmin ? "Super Admin Dashboard" : "Admin Dashboard";
+  const description = isSuperAdmin 
+    ? "Manage and monitor all users in the system."
+    : "Manage and monitor Employee and College users.";
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-            <h1 className="text-3xl font-bold tracking-tight text-primary">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Manage and monitor all users in the system.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-primary">{title}</h1>
+            <p className="text-muted-foreground">{description}</p>
         </div>
-        <DeleteAccountButton />
+        {(isAdmin || isSuperAdmin) && <DeleteAccountButton />}
       </div>
 
       {userGroups.map((group) => (

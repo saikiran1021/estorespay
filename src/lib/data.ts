@@ -3,6 +3,7 @@ import type { User, Role } from './definitions';
 
 let users: User[] = [
   { id: '0', name: 'Super', surname: 'Admin', phone: '1234567890', email: 'superadmin@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null },
+  { id: '4', name: 'Super', surname: 'Admin2', phone: '1234567890', email: 'superadmin2@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null },
   { id: '1', name: 'Admin', surname: 'User', phone: '1234567890', email: 'admin@estores.com', passwordHash: 'admin123', role: 'Admin', lastLogin: null },
   { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null },
   { id: '3', name: 'College', surname: 'Rep', phone: '1122334455', email: 'college@estores.com', passwordHash: 'password123', role: 'College', lastLogin: null },

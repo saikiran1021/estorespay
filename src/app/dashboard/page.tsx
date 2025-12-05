@@ -11,9 +11,15 @@ export default async function DashboardPage() {
     redirect('/login');
   }
 
-  if (session.role === 'Admin') {
+  if (session.role === 'Super Admin' || session.role === 'Admin') {
     const allUsers = await getAllUsers();
-    return <AdminView users={allUsers} adminId={session.id} />;
+    
+    // Super Admins see everyone. Regular Admins see everyone except other Admins and Super Admins.
+    const visibleUsers = session.role === 'Super Admin'
+      ? allUsers
+      : allUsers.filter(user => user.role !== 'Admin' && user.role !== 'Super Admin');
+
+    return <AdminView users={visibleUsers} currentUser={session} />;
   }
   
   return <UserView user={session} />;
