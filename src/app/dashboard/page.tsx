@@ -2,7 +2,9 @@ import { getSession } from "@/lib/session";
 import { getAllUsers } from "@/lib/data";
 import { AdminView } from "@/components/dashboard/admin-view";
 import { UserView } from "@/components/dashboard/user-view";
+import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
 import { redirect } from "next/navigation";
+import type { Role } from "@/lib/definitions";
 
 export default async function DashboardPage() {
   const session = await getSession();
@@ -11,16 +13,22 @@ export default async function DashboardPage() {
     redirect('/login');
   }
 
-  if (session.role === 'Super Admin' || session.role === 'Admin') {
-    const allUsers = await getAllUsers();
-    
-    // Super Admins see everyone. Regular Admins see everyone except other Admins and Super Admins.
-    const visibleUsers = session.role === 'Super Admin'
-      ? allUsers
-      : allUsers.filter(user => user.role !== 'Admin' && user.role !== 'Super Admin');
+  const role: Role = session.role;
 
-    return <AdminView users={visibleUsers} currentUser={session} />;
+  switch (role) {
+    case 'Super Admin':
+    case 'Admin': {
+      const allUsers = await getAllUsers();
+      const visibleUsers = role === 'Super Admin'
+        ? allUsers
+        : allUsers.filter(user => user.role !== 'Admin' && user.role !== 'Super Admin');
+      return <AdminView users={visibleUsers} currentUser={session} />;
+    }
+    case 'Employee':
+      return <EmployeeDashboard user={session} />;
+    case 'College':
+      return <UserView user={session} />;
+    default:
+      return <UserView user={session} />;
   }
-  
-  return <UserView user={session} />;
 }
