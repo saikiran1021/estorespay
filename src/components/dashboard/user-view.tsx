@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { User, Role } from "@/lib/definitions";
-import { User as UserIcon, Mail, Phone, Clock, Building, Fingerprint, Briefcase } from 'lucide-react';
+import { User as UserIcon, Mail, Phone, Clock, Building, Fingerprint, Briefcase, GraduationCap } from 'lucide-react';
 import { format } from 'date-fns';
 
 export function UserRoleDashboard({ user }: { user: User }) {
@@ -55,6 +55,8 @@ export function UserView({ user }: { user: User }) {
     switch(role) {
       case 'Industry':
         return <Briefcase className="text-primary"/>;
+      case 'College':
+        return <GraduationCap className="text-primary"/>;
       default:
         return <UserIcon className="text-primary"/>;
     }

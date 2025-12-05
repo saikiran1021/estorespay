@@ -47,7 +47,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
     return acc;
   }, {} as Record<Role, User[]>);
 
-  const roleOrder: Role[] = ['Super Admin', 'Admin', 'Employee', 'User', 'Industry'];
+  const roleOrder: Role[] = ['Super Admin', 'Admin', 'Employee', 'User', 'College', 'Industry'];
 
   const userGroups: UserGroup[] = roleOrder
     .filter(role => groupedUsers[role]) // Only include roles that have users
@@ -59,7 +59,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
   const title = isSuperAdmin ? "Super Admin Dashboard" : "Admin Dashboard";
   const description = isSuperAdmin 
     ? "Manage and monitor all users in the system."
-    : "Manage and monitor Employee, User, and Industry users.";
+    : "Manage and monitor Employee, User, College and Industry users.";
 
   const showEmployeeId = (role: Role) => ['Employee'].includes(role);
 

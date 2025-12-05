@@ -16,6 +16,7 @@ let users: User[] = [
   { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null, attendance: 'Not Marked', employeeId: generateEmployeeId('Employee', 'User', new Date()) },
   { id: '3', name: 'Generic', surname: 'User', phone: '1122334455', email: 'user@estores.com', passwordHash: 'password123', role: 'User', lastLogin: null, attendance: 'Not Marked' },
   { id: '5', name: 'Industry', surname: 'Partner', phone: '5566778899', email: 'industry@estores.com', passwordHash: 'password123', role: 'Industry', lastLogin: null, attendance: 'Not Marked' },
+  { id: '6', name: 'College', surname: 'Partner', phone: '2233445566', email: 'college@estores.com', passwordHash: 'password123', role: 'College', lastLogin: null, attendance: 'Not Marked' },
 ];
 
 // In a real app, you'd use a library like 'bcrypt' to hash and verify passwords.

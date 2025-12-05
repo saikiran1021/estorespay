@@ -30,6 +30,8 @@ export default async function DashboardPage() {
       return <UserRoleDashboard user={session} />;
     case 'Industry':
       return <UserView user={session} />;
+    case 'College':
+      return <UserView user={session} />;
     default:
       return <UserView user={session} />;
   }

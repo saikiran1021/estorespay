@@ -87,6 +87,10 @@ export default function LoginPage({ searchParams }: { searchParams: { signup?: s
             <p>user@estores.com / password123</p>
           </div>
           <div>
+            <p className="font-semibold text-foreground">College:</p>
+            <p>college@estores.com / password123</p>
+          </div>
+          <div>
             <p className="font-semibold text-foreground">Industry:</p>
             <p>industry@estores.com / password123</p>
           </div>
