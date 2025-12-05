@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "Employee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employee",
+      "type": "object",
+      "description": "Represents an employee user in the eStores WorkHub portal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the employee entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The employee's first name."
+        },
+        "surname": {
+          "type": "string",
+          "description": "The employee's last name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The employee's phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The employee's email address.",
+          "format": "email"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The timestamp of the employee's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "surname",
+        "phone",
+        "email"
+      ]
+    },
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents an administrator user in the eStores WorkHub portal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the admin entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The admin's first name."
+        },
+        "surname": {
+          "type": "string",
+          "description": "The admin's last name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The admin's phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The admin's email address.",
+          "format": "email"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The timestamp of the admin's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "surname",
+        "phone",
+        "email"
+      ]
+    },
+    "College": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "College",
+      "type": "object",
+      "description": "Represents a college user in the eStores WorkHub portal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the college entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The college's name."
+        },
+        "surname": {
+          "type": "string",
+          "description": "The contact person surname."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The college's phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The college's email address.",
+          "format": "email"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The timestamp of the college's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "surname",
+        "phone",
+        "email"
+      ]
+    },
+    "Industry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Industry",
+      "type": "object",
+      "description": "Represents an industry user in the eStores WorkHub portal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the industry entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The industry's name."
+        },
+        "surname": {
+          "type": "string",
+          "description": "The contact person surname."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The industry's phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The industry's email address.",
+          "format": "email"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The timestamp of the industry's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "surname",
+        "phone",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": {
+            "$ref": "#/backend/entities/Employee"
+          },
+          "description": "Stores employee login details.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier of the employee."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admins/{adminId}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "Stores admin login details.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier of the admin."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}",
+        "definition": {
+          "entityName": "College",
+          "schema": {
+            "$ref": "#/backend/entities/College"
+          },
+          "description": "Stores college login details.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/industries/{industryId}",
+        "definition": {
+          "entityName": "Industry",
+          "schema": {
+            "$ref": "#/backend/entities/Industry"
+          },
+          "description": "Stores industry login details.",
+          "params": [
+            {
+              "name": "industryId",
+              "description": "The unique identifier of the industry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the requirement to store login details for different roles (Employee, Admin, College, Industry) and the need for role-based access control, the recommended Firestore structure uses separate collections for each role. This segregation enhances security and simplifies rules.  Each user type (Employee, Admin, College, and Industry) will have its own top-level collection (`/employees`, `/admins`, `/colleges`, `/industries`). Each document within these collections will represent a user of that type. This approach avoids the need for complex `get()` calls in security rules, thereby ensuring Authorization Independence. Additionally, role assignment is explicit through the location of the document. This design readily supports the QAPs because list operations can be securely performed on each collection since the type of user is known by its location in the database (Structural Segregation)."
+  }
+}

@@ -1,0 +1,139 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where data access is segregated by user role.
+ * Each user role (Employee, Admin, College, Industry) has its own dedicated top-level collection. A user can only access
+ * their own document within the collection that corresponds to their role.
+ *
+ * Data Structure: The data is organized into four distinct top-level collections: /employees, /admins, /colleges, and /industries.
+ * This structural segregation is the primary mechanism for enforcing role-based access. There are no subcollections.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: All documents are private. Users can only read, create, update, or delete their own user profile document.
+ * - No User Enumeration: Listing documents in any collection is explicitly forbidden (`allow list: if false;`) to protect user privacy
+ *   and prevent data scraping.
+ * - Path and Data Integrity: Rules enforce that the `id` field within a document must match the document's ID in the path upon creation,
+ *   and that this `id` field cannot be changed on update. This ensures a permanent, reliable link between the document and its owner.
+ *
+ * Denormalization for Authorization: This ruleset relies on the path structure itself for authorization. For example, in the path
+ * `/employees/{employeeId}`, the `employeeId` wildcard is expected to be the user's UID. This avoids costly `get()` or `exists()` calls
+ * to other documents for authorization checks.
+ *
+ * Structural Segregation: The use of separate top-level collections for each user role is a core design principle. This provides a
+ * simple, highly secure, and performant way to isolate data and apply role-specific permissions without complex logic.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the 'id' field of a new document matches its document ID.
+     * Enforces data integrity upon creation.
+     */
+    function isCreatingOwnRecord(docId) {
+      return request.resource.data.id == docId;
+    }
+
+    /**
+     * Validates that the 'id' field of a document is not being changed.
+     * Enforces the immutability of the ownership link on update.
+     */
+    function isNotChangingId() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+
+    // --------------------------------------------------------------------------------
+    // Collection Rules
+    // --------------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to employee profile documents.
+     * @path /employees/{employeeId}
+     * @allow An authenticated employee with UID 'emp123' can (get), (create), (update), or (delete) their own document at /employees/emp123.
+     * @deny Any user attempting to read or write to /employees/emp123 if their UID is not 'emp123'.
+     * @deny Any user, including the owner, from listing all documents in the /employees collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /employees/{employeeId} {
+      allow get: if isOwner(employeeId);
+      allow list: if false;
+      allow create: if isOwner(employeeId) && isCreatingOwnRecord(employeeId);
+      allow update: if isExistingOwner(employeeId) && isNotChangingId();
+      allow delete: if isExistingOwner(employeeId);
+    }
+
+    /**
+     * @description Controls access to admin profile documents.
+     * @path /admins/{adminId}
+     * @allow An authenticated admin with UID 'adm123' can (get), (create), (update), or (delete) their own document at /admins/adm123.
+     * @deny Any user attempting to read or write to /admins/adm123 if their UID is not 'adm123'.
+     * @deny Any user, including the owner, from listing all documents in the /admins collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId);
+      allow list: if false;
+      allow create: if isOwner(adminId) && isCreatingOwnRecord(adminId);
+      allow update: if isExistingOwner(adminId) && isNotChangingId();
+      allow delete: if isExistingOwner(adminId);
+    }
+
+    /**
+     * @description Controls access to college profile documents.
+     * @path /colleges/{collegeId}
+     * @allow An authenticated college user with UID 'col123' can (get), (create), (update), or (delete) their own document at /colleges/col123.
+     * @deny Any user attempting to read or write to /colleges/col123 if their UID is not 'col123'.
+     * @deny Any user, including the owner, from listing all documents in the /colleges collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /colleges/{collegeId} {
+      allow get: if isOwner(collegeId);
+      allow list: if false;
+      allow create: if isOwner(collegeId) && isCreatingOwnRecord(collegeId);
+      allow update: if isExistingOwner(collegeId) && isNotChangingId();
+      allow delete: if isExistingOwner(collegeId);
+    }
+
+    /**
+     * @description Controls access to industry profile documents.
+     * @path /industries/{industryId}
+     * @allow An authenticated industry user with UID 'ind123' can (get), (create), (update), or (delete) their own document at /industries/ind123.
+     * @deny Any user attempting to read or write to /industries/ind123 if their UID is not 'ind123'.
+     * @deny Any user, including the owner, from listing all documents in the /industries collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /industries/{industryId} {
+      allow get: if isOwner(industryId);
+      allow list: if false;
+      allow create: if isOwner(industryId) && isCreatingOwnRecord(industryId);
+      allow update: if isExistingOwner(industryId) && isNotChangingId();
+      allow delete: if isExistingOwner(industryId);
+    }
+  }
+}
