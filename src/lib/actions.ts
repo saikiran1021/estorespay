@@ -3,17 +3,15 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { LoginSchema, SignupSchema } from '@/lib/schemas';
-import { authenticateUser, createUser, deleteUserById, updateUserLoginTimestamp } from '@/lib/data';
+import { authenticateUser, createUser, deleteUserById, updateUserLoginTimestamp, updateUserAttendance } from '@/lib/data';
 import { createSession, deleteSession, getSession } from '@/lib/session';
+import { revalidatePath } from 'next/cache';
+import type { AttendanceStatus } from './definitions';
 
 export type FormState = {
   message: string;
   success: boolean;
 };
-
-const ALLOWED_ADMIN_EMAILS = [
-  'admin@estores.com',
-];
 
 export async function login(prevState: FormState, formData: FormData): Promise<FormState> {
   const validatedFields = LoginSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -59,13 +57,6 @@ export async function signup(prevState: FormState, formData: FormData): Promise<
   
   const { role, email, ...userData } = validatedFields.data;
 
-  if (role === 'Admin' && !ALLOWED_ADMIN_EMAILS.includes(email)) {
-    return {
-      message: 'This email is not authorized for Admin registration.',
-      success: false,
-    };
-  }
-
   try {
     await createUser({ ...userData, email, role });
   } catch (error) {
@@ -85,7 +76,7 @@ export async function logout() {
 
 export async function deleteMyAccount() {
     const session = await getSession();
-    if (!session || session.role !== 'Admin') {
+    if (!session || (session.role !== 'Admin' && session.role !== 'Super Admin')) {
         throw new Error("Unauthorized");
     }
 
@@ -97,4 +88,20 @@ export async function deleteMyAccount() {
         throw new Error("Failed to delete account.");
     }
     redirect('/login?accountDeleted=true');
+}
+
+export async function markAttendance(status: AttendanceStatus) {
+  'use server';
+  const session = await getSession();
+  if (!session || session.role !== 'Employee') {
+    throw new Error('Unauthorized');
+  }
+  await updateUserAttendance(session.id, status);
+
+  // In a real app, you would also update the session cookie if it contains attendance data
+  // For this mock implementation, we revalidate the path to refetch data on the client.
+  revalidatePath('/dashboard');
+  
+  // Return the new status to optimistically update the UI if needed
+  return { success: true, newStatus: status };
 }

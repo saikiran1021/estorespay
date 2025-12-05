@@ -2,11 +2,12 @@ import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { User } from "@/lib/definitions";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { User as UserIcon, Mail, Phone, Briefcase } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { AssignedWork } from "./employee/assigned-work";
 import { WorkProgress } from "./employee/work-progress";
 import { Documents } from "./employee/documents";
 import { Payslips } from "./employee/payslips";
+import { AttendanceMarker } from "./employee/attendance-marker";
 
 export function EmployeeDashboard({ user }: { user: User }) {
   const profileImage = PlaceHolderImages.find(img => img.id === 'employee-profile');
@@ -53,6 +54,7 @@ export function EmployeeDashboard({ user }: { user: User }) {
 
         {/* Right Column: Work */}
         <div className="lg:col-span-2 space-y-8">
+          <AttendanceMarker initialStatus={user.attendance} />
           <WorkProgress />
           <AssignedWork />
         </div>

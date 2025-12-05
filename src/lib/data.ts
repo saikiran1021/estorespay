@@ -1,12 +1,12 @@
 // This file mocks a database connection and its operations.
-import type { User, Role } from './definitions';
+import type { User, Role, AttendanceStatus } from './definitions';
 
 let users: User[] = [
-  { id: '0', name: 'Super', surname: 'Admin', phone: '1234567890', email: 'superadmin@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null },
-  { id: '4', name: 'Super', surname: 'Admin2', phone: '1234567890', email: 'superadmin2@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null },
-  { id: '1', name: 'Admin', surname: 'User', phone: '1234567890', email: 'admin@estores.com', passwordHash: 'admin123', role: 'Admin', lastLogin: null },
-  { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null },
-  { id: '3', name: 'College', surname: 'Rep', phone: '1122334455', email: 'college@estores.com', passwordHash: 'password123', role: 'College', lastLogin: null },
+  { id: '0', name: 'Super', surname: 'Admin', phone: '1234567890', email: 'superadmin@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null, attendance: 'Not Marked' },
+  { id: '4', name: 'Super', surname: 'Admin2', phone: '1234567890', email: 'superadmin2@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null, attendance: 'Not Marked' },
+  { id: '1', name: 'Admin', surname: 'User', phone: '1234567890', email: 'admin@estores.com', passwordHash: 'admin123', role: 'Admin', lastLogin: null, attendance: 'Not Marked' },
+  { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null, attendance: 'Not Marked' },
+  { id: '3', name: 'College', surname: 'Rep', phone: '1122334455', email: 'college@estores.com', passwordHash: 'password123', role: 'College', lastLogin: null, attendance: 'Not Marked' },
 ];
 
 // In a real app, you'd use a library like 'bcrypt' to hash and verify passwords.
@@ -21,12 +21,13 @@ export async function findUserById(id: string): Promise<User | undefined> {
   return users.find(user => user.id === id);
 }
 
-export async function createUser(data: Omit<User, 'id' | 'lastLogin' | 'passwordHash'> & { password: string }): Promise<User> {
+export async function createUser(data: Omit<User, 'id' | 'lastLogin' | 'passwordHash' | 'attendance'> & { password: string }): Promise<User> {
   const newUser: User = {
     id: String(users.length + 1),
     ...data,
     passwordHash: data.password, // In a real app, hash this password
-    lastLogin: null
+    lastLogin: null,
+    attendance: 'Not Marked',
   };
   users.push(newUser);
   return newUser;
@@ -58,3 +59,13 @@ export const authenticateUser = async (email: string, password: string, role: Ro
   }
   return user;
 };
+
+// In a real app, this would be a database operation.
+export async function updateUserAttendance(userId: string, status: AttendanceStatus): Promise<User | undefined> {
+    const userIndex = users.findIndex(u => u.id === userId);
+    if (userIndex > -1) {
+        users[userIndex].attendance = status;
+        return users[userIndex];
+    }
+    return undefined;
+}

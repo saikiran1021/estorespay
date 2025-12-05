@@ -8,10 +8,9 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { User, Role } from "@/lib/definitions";
+import { User, Role, AttendanceStatus } from "@/lib/definitions";
 import { formatDistanceToNow } from 'date-fns';
 import { DeleteAccountButton } from './delete-account-button';
-import { AlertCircle } from "lucide-react";
 
 type UserGroup = {
   role: Role;
@@ -23,6 +22,16 @@ const isUserActive = (lastLogin: string | null): boolean => {
   const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
   return new Date(lastLogin) > thirtyMinutesAgo;
 };
+
+const AttendanceBadge = ({ status }: { status: AttendanceStatus }) => {
+  const variant = {
+    'Present': 'bg-green-500 hover:bg-green-600 text-white',
+    'Absent': 'bg-red-500 hover:bg-red-600 text-white',
+    'Not Marked': 'bg-gray-400 hover:bg-gray-500 text-white',
+  }[status] || 'secondary';
+
+  return <Badge className={variant}>{status}</Badge>;
+}
 
 export function AdminView({ users, currentUser }: { users: User[], currentUser: User }) {
   const isAdmin = currentUser.role === 'Admin';
@@ -73,7 +82,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
                 <TableRow className="bg-primary hover:bg-primary/90">
                   <TableHead className="text-primary-foreground">Name</TableHead>
                   <TableHead className="text-primary-foreground">Email</TableHead>
-                  <TableHead className="text-primary-foreground">Phone</TableHead>
+                  {group.role === 'Employee' && <TableHead className="text-primary-foreground">Attendance</TableHead>}
                   <TableHead className="text-primary-foreground">Last Login</TableHead>
                   <TableHead className="text-primary-foreground text-right">Status</TableHead>
                 </TableRow>
@@ -83,7 +92,11 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
                   <TableRow key={user.id}>
                     <TableCell className="font-medium">{user.name} {user.surname}</TableCell>
                     <TableCell>{user.email}</TableCell>
-                    <TableCell>{user.phone}</TableCell>
+                    {group.role === 'Employee' && (
+                      <TableCell>
+                        <AttendanceBadge status={user.attendance} />
+                      </TableCell>
+                    )}
                     <TableCell>{user.lastLogin ? `${formatDistanceToNow(new Date(user.lastLogin))} ago` : 'Never'}</TableCell>
                     <TableCell className="text-right">
                       {isUserActive(user.lastLogin) ? (

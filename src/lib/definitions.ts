@@ -1,4 +1,5 @@
 export type Role = 'Super Admin' | 'Admin' | 'Employee' | 'College';
+export type AttendanceStatus = 'Present' | 'Absent' | 'Not Marked';
 
 export type User = {
   id: string;
@@ -9,4 +10,5 @@ export type User = {
   passwordHash: string;
   role: Role;
   lastLogin: string | null;
+  attendance: AttendanceStatus;
 };
