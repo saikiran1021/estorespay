@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Image from "next/image";
 import {
   Card,
   CardContent,
@@ -13,11 +14,19 @@ export default function SignupPage() {
   return (
     <>
       <Card className="border-black/20 shadow-lg">
-        <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-primary">
+        <CardHeader className="items-center text-center">
+           <Image
+            src="https://estoresedu.com/estores_logo-transformed.png"
+            alt="eStores WorkHub Logo"
+            width={200}
+            height={53}
+            priority
+            unoptimized
+          />
+          <CardTitle className="sr-only">
             Create an Account
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="pt-2">
             Enter your details to get started
           </CardDescription>
         </CardHeader>
