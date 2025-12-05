@@ -13,3 +13,11 @@ export type User = {
   lastLogin: string | null;
   attendance: AttendanceStatus;
 };
+
+export type Email = {
+  id: string;
+  to: string;
+  subject: string;
+  body: string;
+  sentAt: string;
+};
