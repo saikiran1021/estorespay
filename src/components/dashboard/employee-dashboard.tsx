@@ -8,6 +8,7 @@ import { WorkProgress } from "./employee/work-progress";
 import { Documents } from "./employee/documents";
 import { Payslips } from "./employee/payslips";
 import { AttendanceMarker } from "./employee/attendance-marker";
+import { IndustryManagement } from "./industry/industry-management";
 
 export function EmployeeDashboard({ user }: { user: User }) {
   const profileImage = PlaceHolderImages.find(img => img.id === 'employee-profile');
@@ -65,6 +66,7 @@ export function EmployeeDashboard({ user }: { user: User }) {
           <AssignedWork />
         </div>
       </div>
+      <IndustryManagement />
     </div>
   );
 }

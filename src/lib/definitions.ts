@@ -23,3 +23,14 @@ export type Email = {
   body: string;
   sentAt: string;
 };
+
+export type Industry = {
+    id: string;
+    name: string;
+    type: string;
+    studentCapacity: number;
+    availableDate: string;
+    contactName: string;
+    contactEmail: string;
+    contactPhone: string;
+};

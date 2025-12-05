@@ -12,6 +12,7 @@ import { User, Role, AttendanceStatus } from "@/lib/definitions";
 import { formatDistanceToNow } from 'date-fns';
 import { DeleteAccountButton } from './delete-account-button';
 import { Mailbox } from "./admin/mailbox";
+import { IndustryManagement } from "./industry/industry-management";
 
 type UserGroup = {
   role: Role;
@@ -73,6 +74,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
         {(isAdmin || isSuperAdmin) && <DeleteAccountButton />}
       </div>
 
+      {(isSuperAdmin || isAdmin) && <IndustryManagement />}
       {isSuperAdmin && <Mailbox users={users} />}
 
       {userGroups.map((group) => (
