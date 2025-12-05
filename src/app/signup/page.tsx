@@ -18,14 +18,14 @@ export default function SignupPage() {
            <Image
             src="https://estoresedu.com/estores_logo-transformed.png"
             alt="eStores WorkHub Logo"
-            width={400}
-            height={106}
+            width={300}
+            height={80}
             priority
             unoptimized
           />
-          <CardTitle className="sr-only">
-            Create an Account
-          </CardTitle>
+          <h1 className="text-2xl font-bold text-primary pt-2" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.1)' }}>
+            eStores WorkHub
+          </h1>
           <CardDescription className="pt-2">
             Enter your details to get started
           </CardDescription>
