@@ -24,11 +24,19 @@ import { initializeFirebase } from '@/firebase';
 import { createSession, deleteSession, getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
 import type { AttendanceStatus, Role, User } from './definitions';
-import { findUserByEmailAndRole, generateEmployeeId, getAllUsers as fetchAllUsers, deleteUserFromFirestore } from './data';
+import { findUserByEmailAndRole, getAllUsers as fetchAllUsers, deleteUserFromFirestore } from './data';
 
 export type FormState = {
   message: string;
   success: boolean;
+};
+
+const generateEmployeeId = (name: string, surname: string, joinDate: Date): string => {
+  const year = joinDate.getFullYear();
+  const month = String(joinDate.getMonth() + 1).padStart(2, '0');
+  const nameInitial = name.charAt(0).toUpperCase();
+  const surnameInitial = surname.charAt(0).toUpperCase();
+  return `ESG${year}${month}${nameInitial}${surnameInitial}`;
 };
 
 export async function login(prevState: FormState, formData: FormData): Promise<FormState> {
@@ -57,7 +65,8 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
     }
     
     const { firestore } = initializeFirebase();
-    const userDocRef = doc(firestore, `${role.toLowerCase().replace(' ', '')}s`, user.id);
+    const collectionName = `${role.toLowerCase().replace(' ', '')}s`;
+    const userDocRef = doc(firestore, collectionName, user.id);
     await updateDoc(userDocRef, { lastLogin: new Date().toISOString() });
 
     const updatedUser = { ...user, lastLogin: new Date().toISOString() };
@@ -86,6 +95,14 @@ export async function signup(prevState: FormState, formData: FormData): Promise<
   }
   
   const { name, surname, phone, email, password, role } = validatedFields.data;
+
+  const superAdminEmails = ["superadmin@estores.com", "superadmin2@estores.com"];
+  if (role === 'Super Admin' && !superAdminEmails.includes(email)) {
+    return {
+        message: 'This email is not authorized for Super Admin signup.',
+        success: false,
+    };
+  }
 
   try {
     const { auth, firestore } = initializeFirebase();

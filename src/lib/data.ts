@@ -1,16 +1,24 @@
+'use server';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, deleteDoc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import type { User, Role, AttendanceStatus } from './definitions';
 
-export const generateEmployeeId = (name: string, surname: string, joinDate: Date): string => {
-  const year = joinDate.getFullYear();
-  const month = String(joinDate.getMonth() + 1).padStart(2, '0');
-  const nameInitial = name.charAt(0).toUpperCase();
-  const surnameInitial = surname.charAt(0).toUpperCase();
-  return `ESG${year}${month}${nameInitial}${surnameInitial}`;
+const getCollectionName = (role: Role) => {
+    let roleString = role.toLowerCase().replace(/\s/g, '');
+    // Correctly pluralize roles like 'industry' and 'college'
+    if (roleString === 'industry') return 'industries';
+    if (roleString === 'college') return 'colleges';
+    if (roleString.endsWith('y')) {
+      // e.g., 'company' -> 'companies'
+      return roleString.slice(0, -1) + 'ies';
+    }
+    if (roleString.endsWith('s')) {
+       // e.g., 'super admin' -> 'super admins'
+      return `${roleString}es`; 
+    }
+    return `${roleString}s`;
 };
 
-const getCollectionName = (role: Role) => `${role.toLowerCase().replace(/\s/g, '')}s`;
 
 export async function findUserByEmailAndRole(email: string, role: Role): Promise<User | undefined> {
   const { firestore } = initializeFirebase();
@@ -46,23 +54,26 @@ export async function getAllUsers(): Promise<User[]> {
 
   for (const role of roles) {
     const collectionName = getCollectionName(role);
-    const querySnapshot = await getDocs(collection(firestore, collectionName));
-    querySnapshot.forEach((doc) => {
-      allUsers.push({ id: doc.id, ...doc.data() } as User);
-    });
+    try {
+        const querySnapshot = await getDocs(collection(firestore, collectionName));
+        querySnapshot.forEach((doc) => {
+        allUsers.push({ id: doc.id, ...doc.data() } as User);
+        });
+    } catch(e) {
+        console.error(`Could not fetch users for role ${role} from collection ${collectionName}`, e);
+    }
   }
 
   return allUsers;
 }
 
-
-export async function deleteUserFromFirestore(userId: string, role: Role): Promise<boolean> {
+export async function deleteUserFromFirestore(userId: string, role: Role): Promise<void> {
     const { firestore } = initializeFirebase();
     const collectionName = getCollectionName(role);
-    const docRef = doc(firestore, collectionName, userId);
-    await deleteDoc(docRef);
-    return true; // Assume success if no error is thrown
+    const userDocRef = doc(firestore, collectionName, userId);
+    await deleteDoc(userDocRef);
 }
+
 
 // These functions below are now handled in actions.ts directly or are no longer needed
 // in the same way with Firebase. They are kept here for reference during transition
@@ -83,6 +94,3 @@ export async function updateUserAttendance(userId: string, role: Role, status: A
     await updateDoc(docRef, { attendance: status });
     return findUserById(userId, role);
 }
-
-// createUser is effectively replaced by the signup action
-// authenticateUser is effectively replaced by the login action
