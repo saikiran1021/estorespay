@@ -1,12 +1,30 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { z } from 'zod';
 import { LoginSchema, SignupSchema } from '@/lib/schemas';
-import { authenticateUser, createUser, deleteUserById, updateUserLoginTimestamp, updateUserAttendance } from '@/lib/data';
+import { 
+  getFirestore, 
+  doc, 
+  getDoc, 
+  setDoc, 
+  updateDoc, 
+  collection, 
+  getDocs,
+  query,
+  where,
+  deleteDoc
+} from 'firebase/firestore';
+import { 
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut
+} from 'firebase/auth';
+import { initializeFirebase } from '@/firebase';
 import { createSession, deleteSession, getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
-import type { AttendanceStatus } from './definitions';
+import type { AttendanceStatus, Role, User } from './definitions';
+import { findUserByEmailAndRole, generateEmployeeId, getAllUsers as fetchAllUsers, deleteUserFromFirestore } from './data';
 
 export type FormState = {
   message: string;
@@ -26,19 +44,32 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
   const { email, password, role } = validatedFields.data;
 
   try {
-    const user = await authenticateUser(email, password, role);
+    const { auth } = initializeFirebase();
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const firebaseUser = userCredential.user;
 
-    if (!user) {
-      return { message: 'Invalid credentials. Please try again.', success: false };
+    // After successful Firebase Auth login, verify the role in Firestore
+    const user = await findUserByEmailAndRole(email, role);
+
+    if (!user || user.id !== firebaseUser.uid) {
+       await signOut(auth); // Sign out if role doesn't match
+      return { message: 'Invalid credentials or role for this user.', success: false };
     }
+    
+    const { firestore } = initializeFirebase();
+    const userDocRef = doc(firestore, `${role.toLowerCase().replace(' ', '')}s`, user.id);
+    await updateDoc(userDocRef, { lastLogin: new Date().toISOString() });
 
-    await updateUserLoginTimestamp(user.id);
     const updatedUser = { ...user, lastLogin: new Date().toISOString() };
 
     await createSession(updatedUser);
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
-    return { message: 'An unexpected error occurred.', success: false };
+    let message = 'An unexpected error occurred.';
+    if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      message = 'Invalid credentials. Please try again.';
+    }
+    return { message, success: false };
   }
   
   redirect('/dashboard');
@@ -48,27 +79,52 @@ export async function signup(prevState: FormState, formData: FormData): Promise<
   const validatedFields = SignupSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
-    console.log(validatedFields.error.flatten().fieldErrors)
     return {
-      message: 'Invalid form data. Please check your inputs.',
+      message: 'Invalid form data: ' + validatedFields.error.flatten().fieldErrors,
       success: false,
     };
   }
   
-  const { role, email, ...userData } = validatedFields.data;
+  const { name, surname, phone, email, password, role } = validatedFields.data;
 
   try {
-    await createUser({ ...userData, email, role });
-  } catch (error) {
+    const { auth, firestore } = initializeFirebase();
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const firebaseUser = userCredential.user;
+
+    const userPayload: Omit<User, 'passwordHash'> = {
+      id: firebaseUser.uid,
+      name,
+      surname,
+      phone,
+      email,
+      role,
+      lastLogin: null,
+      attendance: 'Not Marked',
+    };
+    
+    if (role === 'Employee') {
+      userPayload.employeeId = generateEmployeeId(name, surname, new Date());
+    }
+
+    const collectionName = `${role.toLowerCase().replace(' ', '')}s`;
+    await setDoc(doc(firestore, collectionName, firebaseUser.uid), userPayload);
+
+  } catch (error: any) {
     console.error(error);
-    return { message: 'An unexpected error occurred during signup.', success: false };
+     let message = 'An unexpected error occurred during signup.';
+    if (error.code === 'auth/email-already-in-use') {
+      message = 'This email is already registered.';
+    }
+    return { message, success: false };
   }
 
-  // On successful signup, redirect to login page with a success message
   redirect('/login?signup=success');
 }
 
 export async function logout() {
+  const { auth } = initializeFirebase();
+  await signOut(auth);
   await deleteSession();
   redirect('/login');
 }
@@ -81,7 +137,9 @@ export async function deleteMyAccount() {
     }
 
     try {
-        await deleteUserById(session.id);
+        await deleteUserFromFirestore(session.id, session.role);
+        // Note: Deleting from Firebase Auth requires special handling (e.g., re-authentication)
+        // and is often done via Admin SDK, so we'll skip it in this client-side action for now.
         await deleteSession();
     } catch (error) {
         console.error(error);
@@ -96,12 +154,16 @@ export async function markAttendance(status: AttendanceStatus) {
   if (!session || session.role !== 'Employee') {
     throw new Error('Unauthorized');
   }
-  await updateUserAttendance(session.id, status);
+  
+  const { firestore } = initializeFirebase();
+  const collectionName = `${session.role.toLowerCase().replace(' ', '')}s`;
+  const userDocRef = doc(firestore, collectionName, session.id);
 
-  // In a real app, you would also update the session cookie if it contains attendance data
-  // For this mock implementation, we revalidate the path to refetch data on the client.
+  await updateDoc(userDocRef, {
+      attendance: status
+  });
+
   revalidatePath('/dashboard');
   
-  // Return the new status to optimistically update the UI if needed
   return { success: true, newStatus: status };
 }

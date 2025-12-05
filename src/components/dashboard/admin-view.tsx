@@ -11,10 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { User, Role, AttendanceStatus } from "@/lib/definitions";
 import { formatDistanceToNow } from 'date-fns';
 import { DeleteAccountButton } from './delete-account-button';
-import { Mailbox } from "./admin/mailbox";
-import { IndustryManagement } from "./industry/industry-management";
-import { RevenueDashboard } from "./admin/revenue";
-import { CollegeManagement } from "./admin/college-management";
+
 
 type UserGroup = {
   role: Role;
@@ -75,11 +72,6 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
         </div>
         {(isAdmin || isSuperAdmin) && <DeleteAccountButton />}
       </div>
-
-      {(isSuperAdmin || isAdmin) && <RevenueDashboard />}
-      {(isSuperAdmin || isAdmin) && <IndustryManagement />}
-      {(isSuperAdmin || isAdmin) && <CollegeManagement />}
-      {isSuperAdmin && <Mailbox users={users} />}
 
       {userGroups.map((group) => (
         <Card key={group.role} className="border-black/20">

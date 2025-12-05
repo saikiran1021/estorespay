@@ -8,12 +8,12 @@ export type User = {
   surname: string;
   phone: string;
   email: string;
-  passwordHash: string;
   role: Role;
   lastLogin: string | null;
   attendance: AttendanceStatus;
   collegeName?: string;
   authorizedPerson?: string;
+  // passwordHash is no longer needed on the client, it's handled by Firebase Auth
 };
 
 export type Email = {
