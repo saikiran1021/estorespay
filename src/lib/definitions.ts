@@ -34,3 +34,11 @@ export type Industry = {
     contactEmail: string;
     contactPhone: string;
 };
+
+export type College = {
+    id: string;
+    name: string;
+    authorizedPerson: string;
+    email: string;
+    phone: string;
+};
