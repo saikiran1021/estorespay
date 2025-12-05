@@ -5,11 +5,11 @@ import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { User, Role } from "@/lib/definitions";
+import { User } from "@/lib/definitions";
 import { GraduationCap, Building, User as UserIcon, Phone, Mail, Upload } from 'lucide-react';
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useToast } from "@/hooks/use-toast";
+import { ProgramsDashboard } from './college/programs-dashboard';
 
 export function CollegeDashboard({ user }: { user: User }) {
   const collegeImage = PlaceHolderImages.find(img => img.id === 'college-photo');
@@ -36,11 +36,13 @@ export function CollegeDashboard({ user }: { user: User }) {
   };
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold tracking-tight text-primary">College Dashboard</h1>
-      <p className="text-muted-foreground">Welcome! Manage your institution's profile and connections.</p>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">College Dashboard</h1>
+        <p className="text-muted-foreground">Welcome! Manage your institution's profile and connections.</p>
+      </div>
       
-      <div className="mt-8 grid gap-8 md:grid-cols-3">
+      <div className="grid gap-8 md:grid-cols-3">
         <div className="md:col-span-1 space-y-8">
             <Card className="border-black/20">
                 <CardHeader>
@@ -112,6 +114,9 @@ export function CollegeDashboard({ user }: { user: User }) {
            </Card>
         </div>
       </div>
+
+      <ProgramsDashboard />
+
     </div>
   );
 }
