@@ -13,8 +13,8 @@ export function DashboardHeader({ user }: { user: User }) {
         <Image
           src="https://estoresedu.com/estores_logo-transformed.png"
           alt="eStores WorkHub Logo"
-          width={120}
-          height={32}
+          width={150}
+          height={40}
           unoptimized
         />
       </div>

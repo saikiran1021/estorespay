@@ -39,13 +39,13 @@ export default function LoginPage({ searchParams }: { searchParams: { signup?: s
           <Image
             src="https://estoresedu.com/estores_logo-transformed.png"
             alt="eStores WorkHub Logo"
-            width={200}
-            height={53}
+            width={400}
+            height={106}
             priority
             unoptimized
           />
           <CardTitle className="sr-only">
-            eStores WorkHub
+            estores global
           </CardTitle>
           <CardDescription className="pt-2">
             Sign in to access your dashboard

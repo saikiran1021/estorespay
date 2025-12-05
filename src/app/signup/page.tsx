@@ -18,8 +18,8 @@ export default function SignupPage() {
            <Image
             src="https://estoresedu.com/estores_logo-transformed.png"
             alt="eStores WorkHub Logo"
-            width={200}
-            height={53}
+            width={400}
+            height={106}
             priority
             unoptimized
           />

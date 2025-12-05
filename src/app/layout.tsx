@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'eStores WorkHub Portal',
+  title: 'estores global',
   description: 'Employee management portal for eStores WorkHub',
 };
 
