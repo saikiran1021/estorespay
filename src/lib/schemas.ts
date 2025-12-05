@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Role } from './definitions';
 
-const roles: [Role, ...Role[]] = ['Super Admin', 'Admin', 'Employee', 'College'];
+const roles: [Role, ...Role[]] = ['Super Admin', 'Admin', 'Employee', 'User', 'Industry'];
 
 export const LoginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),

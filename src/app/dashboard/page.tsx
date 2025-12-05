@@ -1,7 +1,7 @@
 import { getSession } from "@/lib/session";
 import { getAllUsers } from "@/lib/data";
 import { AdminView } from "@/components/dashboard/admin-view";
-import { UserView } from "@/components/dashboard/user-view";
+import { UserView, UserRoleDashboard } from "@/components/dashboard/user-view";
 import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
 import { redirect } from "next/navigation";
 import type { Role } from "@/lib/definitions";
@@ -26,7 +26,9 @@ export default async function DashboardPage() {
     }
     case 'Employee':
       return <EmployeeDashboard user={session} />;
-    case 'College':
+    case 'User':
+      return <UserRoleDashboard user={session} />;
+    case 'Industry':
       return <UserView user={session} />;
     default:
       return <UserView user={session} />;

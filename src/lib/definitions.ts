@@ -1,4 +1,4 @@
-export type Role = 'Super Admin' | 'Admin' | 'Employee' | 'College';
+export type Role = 'Super Admin' | 'Admin' | 'Employee' | 'User' | 'Industry';
 export type AttendanceStatus = 'Present' | 'Absent' | 'Not Marked';
 
 export type User = {
