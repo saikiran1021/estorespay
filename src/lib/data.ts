@@ -1,11 +1,19 @@
 // This file mocks a database connection and its operations.
 import type { User, Role, AttendanceStatus } from './definitions';
 
+const generateEmployeeId = (name: string, surname: string, joinDate: Date): string => {
+  const year = joinDate.getFullYear();
+  const month = String(joinDate.getMonth() + 1).padStart(2, '0');
+  const nameInitial = name.charAt(0).toUpperCase();
+  const surnameInitial = surname.charAt(0).toUpperCase();
+  return `ESG${year}${month}${nameInitial}${surnameInitial}`;
+};
+
 let users: User[] = [
   { id: '0', name: 'Super', surname: 'Admin', phone: '1234567890', email: 'superadmin@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null, attendance: 'Not Marked' },
   { id: '4', name: 'Super', surname: 'Admin2', phone: '1234567890', email: 'superadmin2@estores.com', passwordHash: 'superadmin123', role: 'Super Admin', lastLogin: null, attendance: 'Not Marked' },
   { id: '1', name: 'Admin', surname: 'User', phone: '1234567890', email: 'admin@estores.com', passwordHash: 'admin123', role: 'Admin', lastLogin: null, attendance: 'Not Marked' },
-  { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null, attendance: 'Not Marked' },
+  { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null, attendance: 'Not Marked', employeeId: generateEmployeeId('Employee', 'User', new Date()) },
   { id: '3', name: 'College', surname: 'Rep', phone: '1122334455', email: 'college@estores.com', passwordHash: 'password123', role: 'College', lastLogin: null, attendance: 'Not Marked' },
 ];
 
@@ -21,14 +29,23 @@ export async function findUserById(id: string): Promise<User | undefined> {
   return users.find(user => user.id === id);
 }
 
-export async function createUser(data: Omit<User, 'id' | 'lastLogin' | 'passwordHash' | 'attendance'> & { password: string }): Promise<User> {
+export async function createUser(data: Omit<User, 'id' | 'lastLogin' | 'passwordHash' | 'attendance' | 'employeeId'> & { password: string }): Promise<User> {
   const newUser: User = {
     id: String(users.length + 1),
-    ...data,
+    name: data.name,
+    surname: data.surname,
+    phone: data.phone,
+    email: data.email,
+    role: data.role,
     passwordHash: data.password, // In a real app, hash this password
     lastLogin: null,
     attendance: 'Not Marked',
   };
+
+  if (newUser.role === 'Employee') {
+    newUser.employeeId = generateEmployeeId(newUser.name, newUser.surname, new Date());
+  }
+
   users.push(newUser);
   return newUser;
 }

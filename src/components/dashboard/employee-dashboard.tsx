@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { User } from "@/lib/definitions";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, Fingerprint } from 'lucide-react';
 import { AssignedWork } from "./employee/assigned-work";
 import { WorkProgress } from "./employee/work-progress";
 import { Documents } from "./employee/documents";
@@ -38,6 +38,12 @@ export function EmployeeDashboard({ user }: { user: User }) {
               <CardDescription>{user.role}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
+               {user.employeeId && (
+                <div className="flex items-center">
+                  <Fingerprint className="w-4 h-4 mr-3 text-muted-foreground" />
+                  <span>{user.employeeId}</span>
+                </div>
+              )}
               <div className="flex items-center">
                 <Mail className="w-4 h-4 mr-3 text-muted-foreground" />
                 <span>{user.email}</span>

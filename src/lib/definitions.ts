@@ -3,6 +3,7 @@ export type AttendanceStatus = 'Present' | 'Absent' | 'Not Marked';
 
 export type User = {
   id: string;
+  employeeId?: string;
   name: string;
   surname: string;
   phone: string;

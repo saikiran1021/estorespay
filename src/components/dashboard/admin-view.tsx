@@ -60,6 +60,8 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
     ? "Manage and monitor all users in the system."
     : "Manage and monitor Employee and College users.";
 
+  const showEmployeeId = (role: Role) => ['Employee'].includes(role);
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -81,6 +83,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
               <TableHeader>
                 <TableRow className="bg-primary hover:bg-primary/90">
                   <TableHead className="text-primary-foreground">Name</TableHead>
+                  {showEmployeeId(group.role) && <TableHead className="text-primary-foreground">Employee ID</TableHead>}
                   <TableHead className="text-primary-foreground">Email</TableHead>
                   {group.role === 'Employee' && <TableHead className="text-primary-foreground">Attendance</TableHead>}
                   <TableHead className="text-primary-foreground">Last Login</TableHead>
@@ -91,6 +94,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
                 {group.users.length > 0 ? group.users.map((user) => (
                   <TableRow key={user.id}>
                     <TableCell className="font-medium">{user.name} {user.surname}</TableCell>
+                    {showEmployeeId(group.role) && <TableCell>{user.employeeId}</TableCell>}
                     <TableCell>{user.email}</TableCell>
                     {group.role === 'Employee' && (
                       <TableCell>
@@ -108,7 +112,7 @@ export function AdminView({ users, currentUser }: { users: User[], currentUser: 
                   </TableRow>
                 )) : (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center h-24">
+                    <TableCell colSpan={showEmployeeId(group.role) ? 6 : 5} className="text-center h-24">
                       No {group.role.toLowerCase()} users found.
                     </TableCell>
                   </TableRow>

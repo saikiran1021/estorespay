@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { User } from "@/lib/definitions";
-import { User as UserIcon, Mail, Phone, Clock, Building } from 'lucide-react';
+import { User as UserIcon, Mail, Phone, Clock, Building, Fingerprint } from 'lucide-react';
 import { format } from 'date-fns';
 
 export function UserView({ user }: { user: User }) {
@@ -21,6 +21,13 @@ export function UserView({ user }: { user: User }) {
             <CardDescription>Your personal and contact details.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+             {user.employeeId && (
+                <div className="flex items-center">
+                    <Fingerprint className="w-4 h-4 mr-3 text-muted-foreground" />
+                    <span className="font-semibold mr-2">Employee ID:</span>
+                    <span>{user.employeeId}</span>
+                </div>
+            )}
             <div className="flex items-center">
               <UserIcon className="w-4 h-4 mr-3 text-muted-foreground" />
               <span className="font-semibold mr-2">Name:</span> 
