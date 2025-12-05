@@ -1,0 +1,59 @@
+// This file mocks a database connection and its operations.
+import type { User, Role } from './definitions';
+
+let users: User[] = [
+  { id: '1', name: 'Admin', surname: 'User', phone: '1234567890', email: 'admin@estores.com', passwordHash: 'admin123', role: 'Admin', lastLogin: null },
+  { id: '2', name: 'Employee', surname: 'User', phone: '0987654321', email: 'employee@estores.com', passwordHash: 'password123', role: 'Employee', lastLogin: null },
+  { id: '3', name: 'College', surname: 'Rep', phone: '1122334455', email: 'college@estores.com', passwordHash: 'password123', role: 'College', lastLogin: null },
+  { id: '4', name: 'Industry', surname: 'Partner', phone: '5544332211', email: 'industry@estores.com', passwordHash: 'password123', role: 'Industry', lastLogin: null },
+];
+
+// In a real app, you'd use a library like 'bcrypt' to hash and verify passwords.
+// For this scaffold, we'll do a simple string comparison.
+const verifyPassword = (password: string, hash: string) => password === hash;
+
+export async function findUserByEmailAndRole(email: string, role: Role): Promise<User | undefined> {
+  return users.find(user => user.email === email && user.role === role);
+}
+
+export async function findUserById(id: string): Promise<User | undefined> {
+  return users.find(user => user.id === id);
+}
+
+export async function createUser(data: Omit<User, 'id' | 'lastLogin' | 'passwordHash'> & { password: string }): Promise<User> {
+  const newUser: User = {
+    id: String(users.length + 1),
+    ...data,
+    passwordHash: data.password, // In a real app, hash this password
+    lastLogin: null
+  };
+  users.push(newUser);
+  return newUser;
+}
+
+export async function updateUserLoginTimestamp(userId: string): Promise<User | undefined> {
+  const userIndex = users.findIndex(user => user.id === userId);
+  if (userIndex > -1) {
+    users[userIndex].lastLogin = new Date().toISOString();
+    return users[userIndex];
+  }
+  return undefined;
+}
+
+export async function getAllUsers(): Promise<User[]> {
+  return users;
+}
+
+export async function deleteUserById(userId: string): Promise<boolean> {
+  const initialLength = users.length;
+  users = users.filter(user => user.id !== userId);
+  return users.length < initialLength;
+}
+
+export const authenticateUser = async (email: string, password: string, role: Role): Promise<User | null> => {
+  const user = await findUserByEmailAndRole(email, role);
+  if (!user || !verifyPassword(password, user.passwordHash)) {
+    return null;
+  }
+  return user;
+};
